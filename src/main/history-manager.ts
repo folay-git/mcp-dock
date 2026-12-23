@@ -112,7 +112,7 @@ export class HistoryManager {
     try {
       await this.ensureBackupDir();
 
-      const clients: ClientType[] = ['cursor', 'claude-code', 'gemini-cli', 'codex-cli', 'windsurf', 'zed', 'trae', 'opencode'];
+      const clients: ClientType[] = ['cursor', 'claude-code', 'gemini-cli', 'codex-cli', 'windsurf', 'zed', 'trae', 'opencode', 'rovo-cli'];
       const backupData: BackupData = {
         timestamp: new Date().toISOString(),
         clients: {},

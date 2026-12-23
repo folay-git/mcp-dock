@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>MCP Server 配置管理工具 · 支持 14 个 AI 客户端</strong>
+  <strong>MCP Server 配置管理工具 · 支持 15 个 AI 客户端</strong>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 
 - **MCP 商店** - 浏览和搜索 Official Registry 收录的 MCP Server（完整版）
 - **Skills 商店** - 发现 AI Skills，适用于 Cursor、Claude Code、Gemini CLI、Codex CLI、Opencode（完整版）
-- **一键安装** - 自动配置到 Cursor、VS Code、Claude Code、Gemini CLI、Codex CLI、Windsurf、Zed、TRAE、TRAE CN、Kiro、Opencode、JetBrains、Antigravity、OpenClaw
+- **一键安装** - 自动配置到 Cursor、VS Code、Claude Code、Gemini CLI、Codex CLI、Windsurf、Zed、TRAE、TRAE CN、Kiro、Opencode、JetBrains、Antigravity、OpenClaw、Rovo CLI
 - **Agent Skills 标准** - 支持 `~/.agents/skills/` 统一标准（[skills.sh](https://skills.sh/)）
 - **MCP Inspector** - 交互式调试工具，测试 MCP Server 的 Tools
 - **配置管理** - 统一管理所有客户端的 MCP 配置
@@ -74,6 +74,7 @@ macOS 版本使用 ad-hoc 签名，**未经 Apple 公证**；Windows 版本**未
 | JetBrains (IntelliJ, WebStorm, PyCharm 等) | 支持 |
 | Antigravity | 支持 |
 | OpenClaw | 支持 |
+| Rovo CLI | 支持 |
 
 ### Skills 客户端
 
