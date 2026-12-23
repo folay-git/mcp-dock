@@ -43,7 +43,7 @@ export interface DiffResult {
   skillsRemoved: string[];
 }
 
-export type ClientType = 'cursor' | 'vscode' | 'claude-code' | 'gemini-cli' | 'codex-cli' | 'windsurf' | 'zed' | 'trae' | 'trae-cn' | 'kiro' | 'opencode' | 'jetbrains' | 'antigravity' | 'openclaw';
+export type ClientType = 'cursor' | 'vscode' | 'claude-code' | 'gemini-cli' | 'codex-cli' | 'windsurf' | 'zed' | 'trae' | 'trae-cn' | 'kiro' | 'opencode' | 'jetbrains' | 'antigravity' | 'openclaw' | 'rovo-cli';
 export type SkillClientType = 'cursor' | 'claude-code' | 'gemini-cli' | 'codex-cli' | 'opencode' | 'agent-skills';
 
 export interface ClientInfo {
@@ -197,6 +197,7 @@ const mockAPI: ElectronAPI = {
       { id: 'claude-code', name: 'Claude Code', installed: true, configPath: '~/.claude/mcp.json', configExists: true, supportsSkills: true, skillsPath: '~/.claude/skills' },
       { id: 'gemini-cli', name: 'Gemini CLI', installed: false, configPath: '~/.gemini/settings.json', configExists: false, supportsSkills: true, skillsPath: '~/.gemini/skills' },
       { id: 'codex-cli', name: 'Codex CLI', installed: false, configPath: '~/.codex/config.json', configExists: false, supportsSkills: true, skillsPath: '~/.codex/skills' },
+      { id: 'rovo-cli', name: 'Rovo CLI', installed: false, configPath: '~/.rovo/mcp.json', configExists: false, supportsSkills: false },
       { id: 'windsurf', name: 'Windsurf', installed: false, configPath: '~/.windsurf/mcp.json', configExists: false, supportsSkills: false },
       { id: 'zed', name: 'Zed', installed: true, configPath: '~/.config/zed/settings.json', configExists: false, supportsSkills: false },
       { id: 'trae', name: 'TRAE', installed: false, configPath: '~/.trae/mcp.json', configExists: false, supportsSkills: false },
@@ -212,7 +213,7 @@ const mockAPI: ElectronAPI = {
     getAllServers: async () => ({ 
       servers: {}, 
       byClient: { 
-        cursor: {}, vscode: {}, 'claude-code': {}, 'gemini-cli': {}, 'codex-cli': {}, windsurf: {}, zed: {}, trae: {}, 'trae-cn': {}, kiro: {}, opencode: {}, jetbrains: {}, antigravity: {} 
+        cursor: {}, vscode: {}, 'claude-code': {}, 'gemini-cli': {}, 'codex-cli': {}, windsurf: {}, zed: {}, trae: {}, 'trae-cn': {}, kiro: {}, opencode: {}, jetbrains: {}, antigravity: {}, openclaw: {}, 'rovo-cli': {}
       } 
     }),
     installServer: async (_, __, clients) => ({ success: clients, failed: [] }),

@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>MCP Server & Config Manager for 14 AI Clients</strong>
+  <strong>MCP Server & Config Manager for 15 AI Clients</strong>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 
 - **MCP Store** - Browse and search the MCP Servers listed in the Official Registry (full version)
 - **Skills Store** - Discover AI Skills for Cursor, Claude Code, Gemini CLI, Codex CLI, and Opencode (full version)
-- **One-Click Install** - Auto-configure to Cursor, VS Code, Claude Code, Gemini CLI, Codex CLI, Windsurf, Zed, TRAE, TRAE CN, Kiro, Opencode, JetBrains, Antigravity, OpenClaw
+- **One-Click Install** - Auto-configure to Cursor, VS Code, Claude Code, Gemini CLI, Codex CLI, Windsurf, Zed, TRAE, TRAE CN, Kiro, Opencode, JetBrains, Antigravity, OpenClaw, Rovo CLI
 - **Agent Skills Standard** - Support for `~/.agents/skills/` unified standard ([skills.sh](https://skills.sh/))
 - **MCP Inspector** - Interactive debugging tool for testing MCP Server tools
 - **Config Management** - Unified management of MCP configurations across all clients
@@ -74,6 +74,7 @@ The macOS builds are ad-hoc signed and **not notarized by Apple**, and the Windo
 | JetBrains (IntelliJ, WebStorm, PyCharm, etc.) | Supported |
 | Antigravity | Supported |
 | OpenClaw | Supported |
+| Rovo CLI | Supported |
 
 ### Skills Clients
 
@@ -170,7 +171,7 @@ src/
 │   │   └── locales/    # i18n (English + Chinese)
 │   └── assets/         # Icons and static assets
 ├── main/               # Electron main process
-│   ├── config-manager  # Multi-client config read/write (14 clients)
+│   ├── config-manager  # Multi-client config read/write (15 clients)
 │   ├── mcp-client      # MCP JSON-RPC client for Inspector
 │   ├── skills-manager  # Skills installation and management
 │   ├── history-manager # Config backup and rollback
@@ -184,7 +185,7 @@ src/
 
 | Feature | Community | Full |
 |---------|-----------|------|
-| Manual server install to 14 clients | ✅ | ✅ |
+| Manual server install to 15 clients | ✅ | ✅ |
 | MCP Inspector | ✅ | ✅ |
 | Config history & rollback | ✅ | ✅ |
 | Multi-client sync | ✅ | ✅ |

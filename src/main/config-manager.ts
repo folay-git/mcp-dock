@@ -17,6 +17,7 @@ export interface McpServerConfig {
   env?: Record<string, string>;
   url?: string;
   type?: 'stdio' | 'http' | 'streamable-http' | 'sse';
+  transport?: McpServerConfig['type'];
   headers?: Record<string, string>;
 }
 
@@ -26,7 +27,7 @@ export interface ClientConfig {
 }
 
 // 所有 MCP 客户端类型
-export type ClientType = 'cursor' | 'vscode' | 'claude-code' | 'gemini-cli' | 'codex-cli' | 'windsurf' | 'zed' | 'trae' | 'trae-cn' | 'kiro' | 'opencode' | 'jetbrains' | 'antigravity' | 'openclaw';
+export type ClientType = 'cursor' | 'vscode' | 'claude-code' | 'gemini-cli' | 'codex-cli' | 'windsurf' | 'zed' | 'trae' | 'trae-cn' | 'kiro' | 'opencode' | 'jetbrains' | 'antigravity' | 'openclaw' | 'rovo-cli';
 
 // 支持 Skills 的客户端类型（含 .agents 统一标准）
 export type SkillClientType = 'cursor' | 'claude-code' | 'gemini-cli' | 'codex-cli' | 'opencode' | 'agent-skills';
@@ -51,6 +52,12 @@ export interface ClientInfo {
 interface UserSettings {
   customConfigPaths?: Partial<Record<ClientType, string>>;
   customSkillsPaths?: Partial<Record<SkillClientType, string>>;
+}
+
+// Default only newly installed or updated entries. Existing servers may omit transport.
+function serverForClient(client: ClientType, server: McpServerConfig): McpServerConfig {
+  if (client !== 'rovo-cli' || server.transport || server.type) return server;
+  return { ...server, type: server.url ? 'http' : 'stdio' };
 }
 
 export class ConfigManager {
@@ -84,6 +91,7 @@ export class ConfigManager {
         opencode: path.join(home, '.config', 'opencode', 'opencode.json'),
         jetbrains: '', // resolved dynamically via findJetBrainsConfigPath
         antigravity: path.join(home, '.gemini', 'antigravity', 'mcp_config.json'),
+        'rovo-cli': path.join(home, '.rovo', 'mcp.json'),
         openclaw: path.join(home, '.openclaw', 'openclaw.json'),
       };
       // Skills 目录路径
@@ -111,6 +119,7 @@ export class ConfigManager {
         opencode: path.join(home, '.config', 'opencode', 'opencode.json'),
         jetbrains: '', // resolved dynamically
         antigravity: path.join(home, '.gemini', 'antigravity', 'mcp_config.json'),
+        'rovo-cli': path.join(home, '.rovo', 'mcp.json'),
         openclaw: path.join(home, '.openclaw', 'openclaw.json'),
       };
       this.defaultSkillsPaths = {
@@ -137,6 +146,7 @@ export class ConfigManager {
         opencode: path.join(home, '.config', 'opencode', 'opencode.json'),
         jetbrains: '', // resolved dynamically
         antigravity: path.join(home, '.gemini', 'antigravity', 'mcp_config.json'),
+        'rovo-cli': path.join(home, '.rovo', 'mcp.json'),
         openclaw: path.join(home, '.openclaw', 'openclaw.json'),
       };
       this.defaultSkillsPaths = {
@@ -294,6 +304,7 @@ export class ConfigManager {
       jetbrains: 'JetBrains',
       antigravity: 'Antigravity',
       openclaw: 'OpenClaw',
+      'rovo-cli': 'Rovo CLI',
     };
     return names[client];
   }
@@ -324,6 +335,7 @@ export class ConfigManager {
       kiro: ['/Applications/Kiro.app', path.join(home, 'Applications', 'Kiro.app')],
       opencode: ['/usr/local/bin/opencode', path.join(home, '.local', 'bin', 'opencode'), '/opt/homebrew/bin/opencode'],
       antigravity: ['/Applications/Antigravity.app', path.join(home, 'Applications', 'Antigravity.app')],
+      'rovo-cli': [path.join(home, '.rovo')],
       openclaw: ['/usr/local/bin/openclaw', '/usr/local/bin/oclaw', path.join(home, '.local', 'bin', 'openclaw'), '/opt/homebrew/bin/openclaw'],
       jetbrains: [
         '/Applications/IntelliJ IDEA.app',
@@ -390,6 +402,7 @@ export class ConfigManager {
       antigravity: [
         path.join(home, 'AppData', 'Local', 'Programs', 'Antigravity', 'Antigravity.exe'),
       ],
+      'rovo-cli': [path.join(home, '.rovo')],
       openclaw: [
         path.join(home, 'AppData', 'Roaming', 'npm', 'openclaw.cmd'),
         path.join(home, 'AppData', 'Local', 'Programs', 'openclaw', 'openclaw.exe'),
@@ -466,6 +479,7 @@ export class ConfigManager {
         '/usr/bin/antigravity',
         path.join(home, '.local', 'bin', 'antigravity'),
       ],
+      'rovo-cli': [path.join(home, '.rovo')],
       openclaw: [
         '/usr/local/bin/openclaw',
         '/usr/local/bin/oclaw',
@@ -511,6 +525,7 @@ export class ConfigManager {
       'claude-code': 'claude',
       'gemini-cli': 'gemini',
       'openclaw': 'openclaw',
+      'rovo-cli': 'rovo',
     };
 
     const cliName = cliClients[client];
@@ -568,7 +583,7 @@ export class ConfigManager {
     // 确保用户设置已加载
     await this.loadUserSettings();
     
-    const clients: ClientType[] = ['cursor', 'vscode', 'claude-code', 'gemini-cli', 'codex-cli', 'windsurf', 'zed', 'trae', 'trae-cn', 'kiro', 'opencode', 'jetbrains', 'antigravity', 'openclaw'];
+    const clients: ClientType[] = ['cursor', 'vscode', 'claude-code', 'gemini-cli', 'codex-cli', 'windsurf', 'zed', 'trae', 'trae-cn', 'kiro', 'opencode', 'jetbrains', 'antigravity', 'openclaw', 'rovo-cli'];
     const results: ClientInfo[] = [];
 
     for (const client of clients) {
@@ -717,6 +732,14 @@ export class ConfigManager {
       }
       
       const config = JSON.parse(content);
+      if (client === 'rovo-cli') {
+        for (const server of Object.values(config.mcpServers || {}) as McpServerConfig[]) {
+          if (server.transport) {
+            server.type = server.transport;
+            delete server.transport;
+          }
+        }
+      }
       return config;
     } catch (error: any) {
       if (error.code === 'ENOENT') {
@@ -884,6 +907,18 @@ export class ConfigManager {
       return;
     }
     
+    if (client === 'rovo-cli') {
+      // Rovo calls the transport field "transport" and uses "http" for streamable HTTP.
+      const mcpServers = Object.fromEntries(
+        Object.entries(config.mcpServers || {}).map(([name, { type, ...server }]) => {
+          const protocol = server.transport ?? type;
+          const transport = protocol === 'streamable-http' ? 'http' : protocol;
+          return [name, { ...server, transport }];
+        })
+      );
+      config = { ...config, mcpServers };
+    }
+
     const content = JSON.stringify(config, null, 2);
     await fs.writeFile(configPath, content, 'utf-8');
   }
@@ -903,7 +938,7 @@ export class ConfigManager {
     servers: Record<string, { config: McpServerConfig; clients: ClientType[] }>;
     byClient: Record<ClientType, Record<string, McpServerConfig>>;
   }> {
-    const clients: ClientType[] = ['cursor', 'vscode', 'claude-code', 'gemini-cli', 'codex-cli', 'windsurf', 'zed', 'trae', 'trae-cn', 'kiro', 'opencode', 'jetbrains', 'antigravity', 'openclaw'];
+    const clients: ClientType[] = ['cursor', 'vscode', 'claude-code', 'gemini-cli', 'codex-cli', 'windsurf', 'zed', 'trae', 'trae-cn', 'kiro', 'opencode', 'jetbrains', 'antigravity', 'openclaw', 'rovo-cli'];
     const servers: Record<string, { config: McpServerConfig; clients: ClientType[] }> = {};
     const byClient: Record<ClientType, Record<string, McpServerConfig>> = {
       cursor: {},
@@ -920,6 +955,7 @@ export class ConfigManager {
       jetbrains: {},
       antigravity: {},
       openclaw: {},
+      'rovo-cli': {},
     };
 
     for (const client of clients) {
@@ -954,20 +990,17 @@ export class ConfigManager {
     const failed: ClientType[] = [];
 
     console.log(`[ConfigManager] Installing server ${serverId} to clients:`, clients);
-    console.log(`[ConfigManager] Server config:`, JSON.stringify(serverConfig, null, 2));
 
     for (const client of clients) {
       try {
         console.log(`[ConfigManager] Installing to ${client}...`);
         const config = await this.readConfig(client);
-        console.log(`[ConfigManager] Current config for ${client}:`, JSON.stringify(config, null, 2));
         
         if (!config.mcpServers) {
           config.mcpServers = {};
         }
-        config.mcpServers[serverId] = serverConfig;
+        config.mcpServers[serverId] = serverForClient(client, serverConfig);
         
-        console.log(`[ConfigManager] New config for ${client}:`, JSON.stringify(config, null, 2));
         await this.writeConfig(config, client);
         console.log(`[ConfigManager] Successfully installed to ${client}`);
         success.push(client);
@@ -1020,7 +1053,7 @@ export class ConfigManager {
     if (!config.mcpServers) {
       config.mcpServers = {};
     }
-    config.mcpServers[serverId] = serverConfig;
+    config.mcpServers[serverId] = serverForClient(client, serverConfig);
     await this.writeConfig(config, client);
   }
 
