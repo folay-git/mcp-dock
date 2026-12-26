@@ -10,11 +10,11 @@ MCP Dock 用于跨客户端管理 MCP Server 和 AI Skills。你可以浏览目�
 
 | 平台 | 下载 |
 |------|------|
-| macOS（Apple 芯片） | [MCP.Dock-1.4.2-arm64.dmg](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.4.2-arm64.dmg) |
-| macOS（Intel） | [MCP.Dock-1.4.2.dmg](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.4.2.dmg) |
-| Windows | [安装版](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock.Setup.1.4.2.exe) · [便携版](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock.1.4.2.exe) |
-| Linux（x64） | [AppImage](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.4.2.AppImage) · [.deb](https://github.com/folay-git/mcp-dock/releases/latest/download/mcp-dock_1.4.2_amd64.deb) |
-| Linux（ARM64） | [AppImage](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.4.2-arm64.AppImage) · [.deb](https://github.com/folay-git/mcp-dock/releases/latest/download/mcp-dock_1.4.2_arm64.deb) |
+| macOS（Apple 芯片） | [MCP.Dock-1.5.0-arm64.dmg](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.5.0-arm64.dmg) |
+| macOS（Intel） | [MCP.Dock-1.5.0.dmg](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.5.0.dmg) |
+| Windows | [安装版](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock.Setup.1.5.0.exe) · [便携版](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock.1.5.0.exe) |
+| Linux（x64） | [AppImage](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.5.0.AppImage) · [.deb](https://github.com/folay-git/mcp-dock/releases/latest/download/mcp-dock_1.5.0_amd64.deb) |
+| Linux（ARM64） | [AppImage](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.5.0-arm64.AppImage) · [.deb](https://github.com/folay-git/mcp-dock/releases/latest/download/mcp-dock_1.5.0_arm64.deb) |
 
 Homebrew（macOS）：`brew install --cask folay-git/tap/mcp-dock`
 
@@ -24,7 +24,7 @@ macOS 版本使用 ad-hoc 签名，**未经 Apple 公证**；Windows 版本**未
 
 ## 支持的 MCP 客户端
 
-Cursor、VS Code、Claude Code、Claude Desktop、Codex CLI、GitHub Copilot CLI、Devin CLI、Devin Desktop (Windsurf)、Zed、TRAE、TRAE CN、Kiro、OpenCode、JetBrains、Antigravity、OpenClaw。客户端是使用 Server 的应用。如果要适配新的客户端，请[提交功能建议](https://github.com/folay-git/mcp-dock/issues/new/choose)，不要把客户端当成 Server 提交到商店。
+Cursor、VS Code、Claude Code、Claude Desktop、Codex CLI、GitHub Copilot CLI、Devin CLI、Devin Desktop (Windsurf)、Zed、TRAE、TRAE CN、Kiro、OpenCode、JetBrains、Antigravity、OpenClaw、Rovo CLI（测试版）。Rovo CLI 支持全局 MCP 配置及 stdio、HTTP、SSE 三种传输方式。客户端是使用 Server 的应用。如果要适配新的客户端，请[提交功能建议](https://github.com/folay-git/mcp-dock/issues/new/choose)，不要把客户端当成 Server 提交到商店。
 
 ## 向商店贡献
 

@@ -6,7 +6,7 @@ Open a PR against `main`. Copy one template to a **new** JSON file in the same d
 
 | What you are sharing | What to include | How it reaches the Store |
 |---|---|---|
-| MCP server | [Server manifest](../schemas/server.schema.json), public GitHub source, exact published npm/PyPI/OCI package version or a documented public HTTPS endpoint | After the new importer is deployed, reviewed standalone entries can appear as **Community** on a successful catalog sync. An official entry with the same ID wins; the PR cannot overwrite it or grant verified status. |
+| MCP server | [Server manifest](../schemas/server.schema.json), public GitHub source, exact published npm/PyPI/OCI package version or a documented public HTTPS endpoint | Reviewed standalone entries can appear as **Community** after a successful independent community sync. The maintainer can run this without rescanning the official MCP Registry. An official entry with the same ID wins; the PR cannot overwrite it or grant verified status. |
 | Skill | [Skill manifest](../schemas/skill.schema.json), upstream GitHub repository, branch and directory containing a real `SKILL.md` | This is a nomination for review. The Skills catalog uses its own source selection and scanning; a merged manifest alone does not publish a skill. |
 | Client integration | Open a [feature request](https://github.com/folay-git/mcp-dock/issues/new/choose) with the vendor's MCP client configuration docs | A change to the app, not an installable server listing. |
 

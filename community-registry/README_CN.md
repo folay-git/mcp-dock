@@ -6,7 +6,7 @@
 
 | 要提交什么 | PR 要提供什么 | 如何收录 |
 |---|---|---|
-| MCP Server | [Server 清单](../schemas/server.schema.json)、公开 GitHub 源码，以及已发布包的确切版本或公开 HTTPS 端点文档 | 新导入逻辑部署后，独立条目经审查并成功同步才会标记为 **Community**。与官方条目同 ID 时，以官方为准，社区 PR 不能覆盖它，也不能授予认证。 |
+| MCP Server | [Server 清单](../schemas/server.schema.json)、公开 GitHub 源码，以及已发布包的确切版本或公开 HTTPS 端点文档 | 独立条目经审查并成功执行社区同步后才会标记为 **Community**；维护者可单独运行，无需重新扫描官方 MCP Registry。与官方条目同 ID 时，以官方为准，社区 PR 不能覆盖它，也不能授予认证。 |
 | Skill | [Skill 清单](../schemas/skill.schema.json)、上游 GitHub 仓库、分支及实际包含 `SKILL.md` 的目录 | PR 是收录建议。Skills 商店独立筛选和扫描来源，仅合入这份清单不会自动上架。 |
 | 客户端适配 | [提功能建议](https://github.com/folay-git/mcp-dock/issues/new/choose)，附厂商的 MCP 客户端配置文档 | 属于应用功能，不是可安装的 Server。 |
 

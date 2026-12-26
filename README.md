@@ -10,11 +10,11 @@ MCP Dock manages MCP servers and AI skills across desktop clients. Use it to bro
 
 | Platform | Download |
 |----------|----------|
-| macOS (Apple Silicon) | [MCP.Dock-1.4.2-arm64.dmg](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.4.2-arm64.dmg) |
-| macOS (Intel) | [MCP.Dock-1.4.2.dmg](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.4.2.dmg) |
-| Windows | [Installer](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock.Setup.1.4.2.exe) · [Portable](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock.1.4.2.exe) |
-| Linux (x64) | [AppImage](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.4.2.AppImage) · [.deb](https://github.com/folay-git/mcp-dock/releases/latest/download/mcp-dock_1.4.2_amd64.deb) |
-| Linux (ARM64) | [AppImage](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.4.2-arm64.AppImage) · [.deb](https://github.com/folay-git/mcp-dock/releases/latest/download/mcp-dock_1.4.2_arm64.deb) |
+| macOS (Apple Silicon) | [MCP.Dock-1.5.0-arm64.dmg](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.5.0-arm64.dmg) |
+| macOS (Intel) | [MCP.Dock-1.5.0.dmg](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.5.0.dmg) |
+| Windows | [Installer](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock.Setup.1.5.0.exe) · [Portable](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock.1.5.0.exe) |
+| Linux (x64) | [AppImage](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.5.0.AppImage) · [.deb](https://github.com/folay-git/mcp-dock/releases/latest/download/mcp-dock_1.5.0_amd64.deb) |
+| Linux (ARM64) | [AppImage](https://github.com/folay-git/mcp-dock/releases/latest/download/MCP.Dock-1.5.0-arm64.AppImage) · [.deb](https://github.com/folay-git/mcp-dock/releases/latest/download/mcp-dock_1.5.0_arm64.deb) |
 
 Homebrew (macOS): `brew install --cask folay-git/tap/mcp-dock`
 
@@ -24,7 +24,7 @@ The macOS builds are ad-hoc signed and **not notarized by Apple**, and the Windo
 
 ## Supported MCP clients
 
-Cursor, VS Code, Claude Code, Claude Desktop, Codex CLI, GitHub Copilot CLI, Devin CLI, Devin Desktop (Windsurf), Zed, TRAE, TRAE CN, Kiro, OpenCode, JetBrains, Antigravity, OpenClaw. A **client** is the app that uses a server. To request a new client integration, [open a feature request](https://github.com/folay-git/mcp-dock/issues/new/choose); don't submit a server manifest for the client itself.
+Cursor, VS Code, Claude Code, Claude Desktop, Codex CLI, GitHub Copilot CLI, Devin CLI, Devin Desktop (Windsurf), Zed, TRAE, TRAE CN, Kiro, OpenCode, JetBrains, Antigravity, OpenClaw, Rovo CLI (beta). Rovo CLI supports global MCP configuration with stdio, HTTP and SSE. A **client** is the app that uses a server. To request a new client integration, [open a feature request](https://github.com/folay-git/mcp-dock/issues/new/choose); don't submit a server manifest for the client itself.
 
 ## Contribute to the Store
 
