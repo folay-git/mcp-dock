@@ -1,70 +1,21 @@
-# MCP Dock Community Registry
+# Contribute a server or a skill
 
-Welcome to the MCP Dock Community Registry! This directory contains community-contributed MCP Servers and AI Agent Skills.
+[中文](README_CN.md) · [Server template](servers/_template.json) · [Skill template](skills/_template.json)
 
-## How to Contribute
+Open a PR against `main`. Copy one template to a **new** JSON file in the same directory. Use a descriptive filename such as `my-server.json`; underscore-prefixed templates are not catalog entries. Submit metadata, not a binary, installer script, private key, or an entire application.
 
-### Contributing an MCP Server
+| What you are sharing | What to include | How it reaches the Store |
+|---|---|---|
+| MCP server | [Server manifest](../schemas/server.schema.json), public GitHub source, exact published npm/PyPI/OCI package version or a documented public HTTPS endpoint | After the new importer is deployed, reviewed standalone entries can appear as **Community** on a successful catalog sync. An official entry with the same ID wins; the PR cannot overwrite it or grant verified status. |
+| Skill | [Skill manifest](../schemas/skill.schema.json), upstream GitHub repository, branch and directory containing a real `SKILL.md` | This is a nomination for review. The Skills catalog uses its own source selection and scanning; a merged manifest alone does not publish a skill. |
+| Client integration | Open a [feature request](https://github.com/folay-git/mcp-dock/issues/new/choose) with the vendor's MCP client configuration docs | A change to the app, not an installable server listing. |
 
-1. **Generate server.json** using the official tool:
-   ```bash
-   npx mcp-publisher init
-   ```
+## Server checklist
 
-2. **Copy and customize** the template:
-   ```bash
-   cp _template.json servers/your-server-name.json
-   ```
+Each server manifest is limited to 64 KiB (UTF-8). Use a lowercase filename. Include all three version components for npm (e.g. 1.2.3). Omit the icon or use an HTTPS URL on avatars.githubusercontent.com or raw.githubusercontent.com.
 
-3. **Fill in the details**:
-   - `name`: Unique identifier (format: `io.github.username/project-name`)
-   - `displayName`: Human-readable name
-   - `description`: Clear description of functionality
-   - `packages`: Installation configuration
-   - `environmentVariables`: Required configuration variables
+- Use a stable lowercase reverse-domain ID and provide the publisher's repository and package or endpoint documentation. For local packages use stdio and the matching runner: npm/npx, PyPI/uvx, OCI/docker. Remote-only manifests may omit `packages` and use SSE or streamable HTTP. Do not add arbitrary commands or runtime/package arguments.
+- Declare inputs by name, explain permissions and side effects, and mark credentials as secret. No credential values, secret defaults, or privileged headers. Do not include localhost/private addresses, secrets in URLs, or custom code to be run by reviewers.
+- Schema checks catch structural mistakes; maintainers verify ownership, package identity/version, permissions and conflicts. Do not assume that passing CI or appearing in the Store makes an entry safe. No automatic install or access to a user's credentials.
 
-4. **Submit a Pull Request** to this repository.
-
-### Contributing a Skill
-
-1. **Copy the template**:
-   ```bash
-   cp _template.json skills/your-skill-name.json
-   ```
-
-2. **Fill in the details**:
-   - `name`: Skill identifier (alphanumeric with dashes/underscores)
-   - `description`: When and how to use the skill
-   - `repoUrl`: GitHub repository URL
-   - `skillPath`: Path to SKILL.md in the repository
-   - `category`: One of: Coding, Testing, DevOps, Data & Analytics, Security, Content & Writing, Productivity, Design
-
-3. **Submit a Pull Request** to this repository.
-
-## Schema Validation
-
-All submissions are automatically validated against:
-- **Servers**: `schemas/server.schema.json`
-- **Skills**: `schemas/skill.schema.json`
-
-Your PR will fail if the JSON doesn't conform to the schema.
-
-## Guidelines
-
-1. **Quality**: Ensure your contribution is well-documented and maintained
-2. **Security**: Don't include any secrets or sensitive information
-3. **Accuracy**: Test your configuration before submitting
-4. **Naming**: Use clear, descriptive names
-5. **Description**: Write helpful descriptions for users
-
-## Need Help?
-
-- Check the [MCP Documentation](https://modelcontextprotocol.io/)
-- Review existing entries for examples
-- Open an issue if you have questions
-
-Thank you for contributing to MCP Dock! 🎉
-
----
-
-[中文版](./README_CN.md)
+Already listed upstream? Correct its source record instead of submitting an override. For a new community server, merging the PR and publishing the catalog are separate steps.

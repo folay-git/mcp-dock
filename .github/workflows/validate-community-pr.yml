@@ -1,130 +1,112 @@
-# ============================================================================
-# MCP Dock 社区贡献 PR 自动校验
-# ============================================================================
-# 触发条件：PR 提交到 community-registry/** 目录
-# 功能：使用 ajv-cli 校验提交的 JSON 文件是否符合 Schema 规范
-# ============================================================================
-
-name: Validate Community PR
-
+name: Validate community manifests
 on:
   pull_request:
+    branches: [main, dev]
     paths:
-      - 'community-registry/**/*.json'
-    branches:
-      - main
+      - 'community-registry/**'
+      - 'schemas/**'
+      - '.github/workflows/validate-community-pr.yml'
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   validate:
-    name: Validate JSON Schema
-    runs-on: ubuntu-latest
-    
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install ajv-cli
-        run: npm install -g ajv-cli ajv-formats
-
-      - name: Get changed files
-        id: changed-files
-        uses: tj-actions/changed-files@v44
-        with:
-          files: |
-            community-registry/**/*.json
-
-      - name: Validate Server JSON files
-        if: steps.changed-files.outputs.any_changed == 'true'
+          persist-credentials: false
+          sparse-checkout: |
+            community-registry
+            schemas
+      - name: Install the distribution's JSON Schema validator
+        run: sudo apt-get -qq install -y python3-jsonschema
+      - name: Validate schemas and every manifest as data
+        shell: /usr/bin/python3 -I {0}
         run: |
-          echo "🔍 Validating changed JSON files..."
-          
-          ERRORS=0
-          
-          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            echo "📄 Checking: $file"
-            
-            # 根据目录选择对应的 Schema
-            if [[ "$file" == community-registry/servers/* ]]; then
-              SCHEMA="schemas/server.schema.json"
-              TYPE="Server"
-            elif [[ "$file" == community-registry/skills/* ]]; then
-              SCHEMA="schemas/skill.schema.json"
-              TYPE="Skill"
-            else
-              echo "  ⚠️  Skipping: Unknown directory"
-              continue
-            fi
-            
-            # 跳过模板文件
-            if [[ "$file" == *"_template.json" ]]; then
-              echo "  ℹ️  Skipping template file"
-              continue
-            fi
-            
-            # 校验 JSON 格式
-            if ! python3 -c "import json; json.load(open('$file'))"; then
-              echo "  ❌ Invalid JSON syntax"
-              ERRORS=$((ERRORS + 1))
-              continue
-            fi
-            
-            # 使用 ajv-cli 校验 Schema
-            if ajv validate -s "$SCHEMA" -d "$file" --spec=draft2019 --all-errors; then
-              echo "  ✅ Valid $TYPE definition"
-            else
-              echo "  ❌ Schema validation failed"
-              ERRORS=$((ERRORS + 1))
-            fi
-          done
-          
-          if [ $ERRORS -gt 0 ]; then
-            echo ""
-            echo "❌ Validation failed with $ERRORS error(s)"
-            echo ""
-            echo "📚 Please ensure your JSON files conform to the schema:"
-            echo "   - Servers: schemas/server.schema.json"
-            echo "   - Skills: schemas/skill.schema.json"
-            echo ""
-            echo "💡 Tips:"
-            echo "   - Use the _template.json files as a starting point"
-            echo "   - Run 'npx mcp-publisher init' for servers"
-            exit 1
-          fi
-          
-          echo ""
-          echo "✅ All validations passed!"
+          import json, re, stat, sys
+          from pathlib import Path
+          from jsonschema import Draft7Validator, FormatChecker
 
-      - name: Comment on PR (Success)
-        if: success() && steps.changed-files.outputs.any_changed == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '✅ **Schema Validation Passed**\n\nAll submitted JSON files conform to the MCP Dock schema specification. Thank you for your contribution!'
-            })
+          def must(ok, why):
+              if not ok: raise ValueError(why)
 
-      - name: Comment on PR (Failure)
-        if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '❌ **Schema Validation Failed**\n\nPlease check the workflow logs for details and ensure your JSON files conform to the schema specification.\n\n📚 Reference:\n- [Server Schema](./schemas/server.schema.json)\n- [Skill Schema](./schemas/skill.schema.json)\n\n💡 Use the `_template.json` files as a starting point.'
-            })
+          def pairs(items):
+              d = {}
+              for k,v in items:
+                  must(k not in d, 'duplicate JSON field')
+                  d[k] = v
+              return d
+
+          def load(path):
+              s = path.lstat()
+              must(stat.S_ISREG(s.st_mode) and s.st_size <= (64 if path.parent.name == 'servers' else 128)*1024, 'expected a small regular JSON file')
+              return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=pairs)
+
+          def local_refs(value):
+              # These schemas never need remote refs or nested URI bases.
+              if isinstance(value, dict):
+                  for k,v in value.items():
+                      if k == '$ref': must(isinstance(v,str) and v.startswith('#/definitions/'), 'external ref')
+                      if k == '$id': raise ValueError('nested schema ID')
+                      local_refs(v)
+              elif isinstance(value,list):
+                  for v in value: local_refs(v)
+
+          # Python regex $ can match before a final newline. Keep parity with the importer.
+          def check_strings(value):
+              if isinstance(value, str):
+                  must(not re.search(r'[\x00-\x1f\x7f]', value), 'control character')
+              elif isinstance(value, dict):
+                  for v in value.values(): check_strings(v)
+              elif isinstance(value, list):
+                  for v in value: check_strings(v)
+
+          def inputs(entries, headers):
+              seen = set()
+              for x in entries:
+                  n = x['name'].upper()
+                  must(n not in seen, 'duplicate input')
+                  seen.add(n)
+                  must(not re.fullmatch(r'PATH|HOME|SHELL|IFS|ENV|BASH_ENV|COMSPEC|PATHEXT|HTTP_PROXY|HTTPS_PROXY|ALL_PROXY|NO_PROXY|SSL_CERT_.*|REQUESTS_CA_BUNDLE|CURL_CA_BUNDLE|GIT_.*|PIP_.*|PYTHON.*|NODE_.*|LD_.*|DYLD_.*|NPM_CONFIG_.*|UV_.*|DOCKER_.*|HOST|CONNECTION|CONTENT-LENGTH|TRANSFER-ENCODING|PROXY-.*',n), 'reserved input')
+                  if headers or x.get('isSecret') or re.search('PASSWORD|TOKEN|SECRET|API[_-]?KEY|AUTHORIZATION|COOKIE',n):
+                      must('default' not in x and 'choices' not in x,'credential defaults not allowed')
+
+          for d in ('schemas','community-registry','community-registry/servers','community-registry/skills'):
+              must(stat.S_ISDIR(Path(d).lstat().st_mode), 'expected regular catalog directory')
+          for kind in ('server','skill'):
+              schema = load(Path('schemas',kind+'.schema.json'))
+              schema.pop('$id',None)
+              local_refs(schema)
+              Draft7Validator.check_schema(schema)
+              check = Draft7Validator(schema,format_checker=FormatChecker())
+              seen = set()
+              directory = Path('community-registry',kind+'s')
+              must((directory / '_template.json').is_file(), 'missing template')
+              files = sorted(directory.iterdir())
+              must(len(files) < 1000, 'directory exceeds synchronizer limit')
+              for p in files:
+                  if p.name == '.gitkeep': continue
+                  try:
+                      must(p.name == '_template.json' or re.fullmatch(r'[a-z0-9][a-z0-9._-]*\.json',p.name), 'invalid filename')
+                      data = load(p)
+                      if kind == 'server': check_strings(data)
+                      error = next(check.iter_errors(data),None)
+                      if error: raise ValueError('fails '+str(error.validator)+' at '+repr(list(error.absolute_path)))
+                      if p.name != '_template.json':
+                          must(data['name'] not in seen, 'duplicate catalog ID')
+                          seen.add(data['name'])
+                      if kind == 'server':
+                          for pkg in data.get('packages',[]):
+                              must(pkg['identifier'] != '@smithery/cli', 'retired package')
+                              inputs(pkg.get('environmentVariables',[]),False)
+                          for remote in data.get('remotes',[]):
+                              from urllib.parse import urlsplit
+                              host = urlsplit(remote['url']).hostname
+                              must(not any(host == h or host.endswith('.'+h) for h in ('run.tools','smithery.ai')), 'retired endpoint')
+                              inputs(remote.get('headers',[]),True)
+                  except Exception as e:
+                      sys.exit('Manifest validation failed: '+ascii(str(p))+': '+ascii(str(e)))
+              print(f'{kind}: {len(seen)} catalog entries + template validated')

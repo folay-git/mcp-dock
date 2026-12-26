@@ -1,271 +1,429 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/folay-git/mcp-dock/main/schemas/server.schema.json",
-  "title": "MCP Server Schema",
-  "description": "Schema for community-contributed MCP Server definitions, compatible with official mcp-publisher specification",
+  "title": "MCP Dock community server manifest",
+  "description": "Data for a maintainer-reviewed community entry, not an Official MCP Registry publication.",
   "type": "object",
-  "required": ["name", "description", "version", "packages"],
+  "required": [
+    "name",
+    "displayName",
+    "description",
+    "version",
+    "repository"
+  ],
   "properties": {
     "name": {
       "type": "string",
-      "description": "Unique identifier in format: io.github.{user}/{project} or io.{domain}/{project}",
-      "pattern": "^[a-z][a-z0-9._-]*/[a-z][a-z0-9._-]*$",
-      "examples": ["io.github.user/mcp-server", "io.anthropic/claude-mcp"]
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^(?!.*(?:__|\\.\\.))(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/[a-z0-9][a-z0-9._-]*$"
     },
     "displayName": {
       "type": "string",
-      "description": "Human-readable display name for the MCP Server",
-      "maxLength": 100,
-      "examples": ["Context7", "GitHub MCP Server"]
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
     },
     "description": {
       "type": "string",
-      "description": "Brief description of the MCP Server functionality",
-      "maxLength": 500
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
     },
     "version": {
-      "type": "string",
-      "description": "Semantic version of the MCP Server",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?(\\+[a-zA-Z0-9.-]+)?$",
-      "examples": ["1.0.0", "2.1.3-beta.1"]
+      "$ref": "#/definitions/version"
     },
     "iconUrl": {
-      "type": ["string", "null"],
-      "description": "URL to the server's icon (PNG/SVG, recommended 128x128)",
-      "format": "uri",
-      "examples": ["https://example.com/icon.png"]
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/definitions/iconUrl"
+        }
+      ]
     },
     "tags": {
       "type": "array",
-      "description": "Categorization tags for the MCP Server (UI display)",
+      "maxItems": 32,
       "items": {
         "type": "string",
-        "maxLength": 30
-      },
-      "maxItems": 10,
-      "uniqueItems": true,
-      "examples": [["database", "sql", "postgresql"]]
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+      }
     },
     "author": {
       "type": "string",
-      "description": "Author or organization name",
-      "maxLength": 100
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
     },
     "repository": {
       "type": "object",
-      "description": "Source code repository information",
+      "required": [
+        "url",
+        "source"
+      ],
       "properties": {
         "url": {
           "type": "string",
-          "format": "uri",
-          "description": "Repository URL"
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^https://github\\.com/(?!\\.{1,2}/)[A-Za-z0-9_.-]+/(?!\\.{1,2}/?$)[A-Za-z0-9_.-]+/?$"
         },
         "source": {
-          "type": "string",
-          "enum": ["github", "gitlab", "bitbucket", "other"],
-          "default": "github"
-        },
-        "subfolder": {
-          "type": "string",
-          "description": "Path to MCP Server if not in repository root"
+          "const": "github"
         }
       },
-      "required": ["url"]
+      "additionalProperties": false
     },
     "packages": {
       "type": "array",
-      "description": "Installation packages for the MCP Server",
-      "minItems": 1,
+      "maxItems": 8,
       "items": {
-        "type": "object",
-        "required": ["registryType", "identifier"],
-        "properties": {
-          "registryType": {
-            "type": "string",
-            "enum": ["npm", "pypi", "oci"],
-            "description": "Package registry type: npm (Node.js), pypi (Python), oci (Docker)"
-          },
-          "identifier": {
-            "type": "string",
-            "description": "Package identifier in the registry",
-            "examples": ["@upstash/context7-mcp", "mcp-server-name", "ghcr.io/user/mcp-server"]
-          },
-          "version": {
-            "type": "string",
-            "description": "Package version (optional, defaults to latest)"
-          },
-          "runtimeHint": {
-            "type": "string",
-            "enum": ["npx", "uvx", "docker"],
-            "description": "Recommended runtime command"
-          },
-          "transport": {
-            "type": "object",
-            "description": "Transport configuration",
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": ["stdio", "sse", "streamable-http"],
-                "default": "stdio"
-              },
-              "url": {
-                "type": "string",
-                "format": "uri",
-                "description": "URL for SSE/HTTP transports"
-              },
-              "headers": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "name": { "type": "string" },
-                    "value": { "type": "string" },
-                    "isSecret": { "type": "boolean" }
-                  }
-                }
-              }
-            }
-          },
-          "environmentVariables": {
-            "type": "array",
-            "description": "Environment variables required by the MCP Server",
-            "items": {
-              "type": "object",
-              "required": ["name"],
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "description": "Environment variable name",
-                  "pattern": "^[A-Z][A-Z0-9_]*$",
-                  "examples": ["API_KEY", "DATABASE_URL"]
-                },
-                "description": {
-                  "type": "string",
-                  "description": "Description of the variable's purpose"
-                },
-                "isRequired": {
-                  "type": "boolean",
-                  "description": "Whether this variable is required",
-                  "default": false
-                },
-                "isSecret": {
-                  "type": "boolean",
-                  "description": "Whether this is a sensitive value (API keys, passwords)",
-                  "default": false
-                },
-                "default": {
-                  "type": "string",
-                  "description": "Default value if not provided"
-                },
-                "choices": {
-                  "type": "array",
-                  "items": { "type": "string" },
-                  "description": "Allowed values (for enum-like variables)"
-                },
-                "format": {
-                  "type": "string",
-                  "description": "Expected format hint (string, number, url, path, etc.)"
-                },
-                "placeholder": {
-                  "type": "string",
-                  "description": "Placeholder text for UI input"
-                }
-              }
-            }
-          },
-          "packageArguments": {
-            "type": "array",
-            "description": "Command-line arguments for the package",
-            "items": {
-              "type": "object",
-              "required": ["name", "type"],
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "description": "Argument name"
-                },
-                "description": {
-                  "type": "string"
-                },
-                "type": {
-                  "type": "string",
-                  "enum": ["positional", "flag"],
-                  "description": "Argument type"
-                },
-                "isRequired": {
-                  "type": "boolean",
-                  "default": false
-                },
-                "isRepeated": {
-                  "type": "boolean",
-                  "default": false
-                },
-                "isSecret": {
-                  "type": "boolean",
-                  "default": false
-                },
-                "default": {
-                  "type": "string"
-                },
-                "choices": {
-                  "type": "array",
-                  "items": { "type": "string" }
-                },
-                "format": {
-                  "type": "string"
-                },
-                "placeholder": {
-                  "type": "string"
-                },
-                "valueHint": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "runtimeArguments": {
-            "type": "array",
-            "description": "Arguments passed to the runtime (npx, uvx, docker)",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": { "type": "string" },
-                "value": { "type": "string" }
-              }
-            }
-          }
-        }
+        "$ref": "#/definitions/package"
       }
     },
     "remotes": {
       "type": "array",
-      "description": "Remote server endpoints (for hosted MCP Servers)",
+      "maxItems": 8,
       "items": {
-        "type": "object",
-        "required": ["type", "url"],
-        "properties": {
-          "type": {
+        "$ref": "#/definitions/remote"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "packages"
+      ],
+      "properties": {
+        "packages": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "remotes"
+      ],
+      "properties": {
+        "remotes": {
+          "minItems": 1
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "publicHttps": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^https://(?![^/]*(?:@|:))(?![^/]*(?:\\.(?:local|internal|lan|home|test|invalid|localhost))(?=/|$))(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}(?:/[^\\s\\\\?#]*)?$"
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "not": {
+            "pattern": "^(?:PATH|HOME|SHELL|IFS|ENV|BASH_ENV|COMSPEC|PATHEXT|HTTP_PROXY|HTTPS_PROXY|ALL_PROXY|NO_PROXY|SSL_CERT_.*|REQUESTS_CA_BUNDLE|CURL_CA_BUNDLE|GIT_.*|PIP_.*|PYTHON.*|NODE_.*|LD_.*|DYLD_.*|NPM_CONFIG_.*|UV_.*|DOCKER_.*|HOST|CONNECTION|CONTENT-LENGTH|TRANSFER-ENCODING|PROXY-.*)$"
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+        },
+        "isRequired": {
+          "type": "boolean"
+        },
+        "isSecret": {
+          "type": "boolean"
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+        },
+        "default": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+        },
+        "choices": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
             "type": "string",
-            "enum": ["stdio", "sse", "streamable-http"]
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "name": {
+                "pattern": "PASSWORD|TOKEN|SECRET|API_?KEY|AUTHORIZATION|COOKIE"
+              }
+            }
           },
-          "url": {
-            "type": "string",
-            "format": "uri"
+          {
+            "required": [
+              "isSecret"
+            ],
+            "properties": {
+              "isSecret": {
+                "const": true
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "default"
+              ]
+            },
+            {
+              "required": [
+                "choices"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "header": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z][A-Za-z0-9-]*$",
+          "not": {
+            "enum": [
+              "Host",
+              "Connection",
+              "Content-Length",
+              "Transfer-Encoding"
+            ]
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+        },
+        "isRequired": {
+          "type": "boolean"
+        },
+        "isSecret": {
+          "type": "boolean"
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "package": {
+      "type": "object",
+      "required": [
+        "registryType",
+        "identifier",
+        "version",
+        "transport"
+      ],
+      "properties": {
+        "registryType": {
+          "enum": [
+            "npm",
+            "pypi",
+            "oci"
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?!.*[\\u0000-\\u001f\\u007f])(?=.*\\S).+$"
+        },
+        "version": {
+          "$ref": "#/definitions/version"
+        },
+        "runtimeHint": {
+          "type": "string"
+        },
+        "transport": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "stdio"
+            }
           },
-          "headers": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": { "type": "string" },
-                "value": { "type": "string" },
-                "isSecret": { "type": "boolean" }
+          "additionalProperties": false
+        },
+        "environmentVariables": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/definitions/input"
+          }
+        },
+        "runtimeArguments": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "packageArguments": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "registryType": {
+                "const": "npm"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "runtimeHint": {
+                "const": "npx"
+              },
+              "identifier": {
+                "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$"
+              },
+              "version": {
+                "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "registryType": {
+                "const": "pypi"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "runtimeHint": {
+                "const": "uvx"
+              },
+              "identifier": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "registryType": {
+                "const": "oci"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "runtimeHint": {
+                "const": "docker"
+              },
+              "identifier": {
+                "pattern": "^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+              },
+              "version": {
+                "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}(?:-[0-9A-Za-z.-]+)?$"
               }
             }
           }
         }
-      }
+      ]
+    },
+    "remote": {
+      "type": "object",
+      "required": [
+        "url",
+        "type"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "#/definitions/publicHttps"
+        },
+        "type": {
+          "enum": [
+            "sse",
+            "streamable-http"
+          ]
+        },
+        "headers": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/definitions/header"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "iconUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://(?:avatars\\.githubusercontent\\.com|raw\\.githubusercontent\\.com)/[^\\s\\\\?#]+$"
     }
-  },
-  "additionalProperties": false
+  }
 }

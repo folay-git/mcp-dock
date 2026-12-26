@@ -1,43 +1,12 @@
 # MCP Dock
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/folay-git/mcp-dock/main/assets/icon.png" width="128" height="128" alt="MCP Dock">
-</p>
+[English](README.md) · [官网和使用指南](https://mcp.folay.top) · [更新日志](https://github.com/folay-git/mcp-dock/releases) · [反馈问题](https://github.com/folay-git/mcp-dock/issues/new/choose)
 
-<p align="center">
-  <strong>MCP Server 配置管理工具 · 支持 14 个 AI 客户端</strong>
-</p>
-
-<p align="center">
-  统一管理 Cursor、VS Code、Claude Code、Gemini CLI、Codex CLI、Windsurf、Zed、TRAE、Kiro、JetBrains 等客户端的 MCP 配置。
-</p>
-
-<p align="center">
-  <a href="https://mcp.folay.top">官方网站</a> |
-  <a href="#功能特性">功能特性</a> |
-  <a href="#下载安装">下载安装</a> |
-  <a href="#支持的客户端">支持的客户端</a> |
-  <a href="#常见问题">常见问题</a> |
-  <a href="./README.md">English</a>
-</p>
-
----
-
-## 功能特性
-
-- **MCP 商店** - 浏览和搜索 Official Registry 收录的 MCP Server（完整版）
-- **Skills 商店** - 发现 AI Skills，适用于 Cursor、Claude Code、Gemini CLI、Codex CLI、Opencode（完整版）
-- **一键安装** - 自动配置到 Cursor、VS Code、Claude Code、Gemini CLI、Codex CLI、Windsurf、Zed、TRAE、TRAE CN、Kiro、Opencode、JetBrains、Antigravity、OpenClaw
-- **Agent Skills 标准** - 支持 `~/.agents/skills/` 统一标准（[skills.sh](https://skills.sh/)）
-- **MCP Inspector** - 交互式调试工具，测试 MCP Server 的 Tools
-- **配置管理** - 统一管理所有客户端的 MCP 配置
-- **多端同步** - 将 MCP 配置同步到多个客户端
-- **历史记录** - 自动备份配置，支持一键回滚
-- **多语言** - 支持中文和英文界面
+MCP Dock 用于跨客户端管理 MCP Server 和 AI Skills。你可以浏览目录、安装和同步配置，用 Inspector 测试 Server，或回滚配置变更。
 
 ## 下载安装
 
-**最新版本：[v1.4.2](https://github.com/folay-git/mcp-dock/releases/latest)。** 安装说明和当前下载状态见[官方网站](https://mcp.folay.top)。
+**[最新版本](https://github.com/folay-git/mcp-dock/releases/latest)。** 安装说明和当前下载状态见[官方网站](https://mcp.folay.top)。
 
 | 平台 | 下载 |
 |------|------|
@@ -51,92 +20,20 @@ Homebrew（macOS）：`brew install --cask folay-git/tap/mcp-dock`
 
 macOS 版本使用 ad-hoc 签名，**未经 Apple 公证**；Windows 版本**未做代码签名**，首次打开时系统可能拦截或提示。详见[安装指南](https://mcp.folay.top/guides/install)。
 
-- 已安装 1.3.x 或更早版本？这些版本内置的更新源已不存在，无法自行更新到本版本。请从上表下载并覆盖安装，配置会保留。
-- 也可以按本仓库的说明从源码构建开源社区版。社区版功能少于完整版（见下方对比）。
+- 已安装 1.4.0 或更早版本？这些版本内置的更新源已不存在，无法自行更新到本版本。请从上表下载并覆盖安装，配置会保留。
 
-## 支持的客户端
+## 支持的 MCP 客户端
 
-### MCP 客户端
+Cursor、VS Code、Claude Code、Claude Desktop、Codex CLI、GitHub Copilot CLI、Devin CLI、Devin Desktop (Windsurf)、Zed、TRAE、TRAE CN、Kiro、OpenCode、JetBrains、Antigravity、OpenClaw。客户端是使用 Server 的应用。如果要适配新的客户端，请[提交功能建议](https://github.com/folay-git/mcp-dock/issues/new/choose)，不要把客户端当成 Server 提交到商店。
 
-| 客户端 | 状态 |
-|--------|------|
-| Cursor | 支持 |
-| VS Code | 支持 |
-| Claude Code | 支持 |
-| Gemini CLI | 支持 |
-| Codex CLI | 支持 |
-| Windsurf | 支持 |
-| Zed | 支持 |
-| TRAE | 支持 |
-| TRAE CN | 支持 |
-| Kiro | 支持 |
-| Opencode | 支持 |
-| JetBrains (IntelliJ, WebStorm, PyCharm 等) | 支持 |
-| Antigravity | 支持 |
-| OpenClaw | 支持 |
+## 向商店贡献
 
-### Skills 客户端
-
-| 客户端 | 状态 |
-|--------|------|
-| Cursor | 支持 |
-| Claude Code | 支持 |
-| Gemini CLI | 支持 |
-| Codex CLI | 支持 |
-| Opencode | 支持 |
-| Agent Skills (.agents) | 支持 |
-
-## 数据源
-
-完整版读取两个目录，每 14 天更新一次：
-
-- **MCP Server** - MCP 官方注册表。被收录不代表经过安全审查。
-- **Skills** - GitHub 上的公开仓库
-
-Smithery 已于 2026-10-31 停止 API、托管连接、CLI/SDK 和账号服务，不再作为数据源。你已有的、依赖它的 MCP 配置会原样保留，并在 Library 里标注“服务已停用”；MCP Dock 不会自动改写或删除。
-
-## 社区贡献
-
-我们欢迎社区贡献！你可以提交自己的 MCP Server 或 Skill 配置。
-
-### 如何贡献
-
-1. Fork 本仓库
-2. 复制模板文件：
-   - MCP Server：`community-registry/servers/_template.json`
-   - Skill：`community-registry/skills/_template.json`
-3. 填写配置信息
-4. 提交 Pull Request
-
-你的 PR 会根据 JSON Schema 自动校验。合并后，下次数据同步时会包含你的贡献。
-
-详细说明请参阅 [社区注册表 README](./community-registry/README_CN.md)。
+按[贡献指南](community-registry/README_CN.md)提交 Server 或 Skill。本仓库接收目录资料和公开文档的 PR。合入不会替用户安装，也不代表对发布者的安全认证。
 
 ## 常见问题
 
-### 数据存储在哪里？
+已安装的配置保存在本地，更新目录和使用远程 Server 需要联网。应用数据目录为 `~/.mcp-dock/`（Windows 为 `%USERPROFILE%\.mcp-dock\`）。卸载应用不会删除已经写入各客户端的配置。遇到问题时，请在 [Issues](https://github.com/folay-git/mcp-dock/issues/new/choose) 提供应用版本、系统版本、涉及的客户端及脱敏后的报错。
 
-所有配置和数据都存储在本地：
-- macOS: `~/.mcp-dock/`
-- Windows: `%USERPROFILE%\.mcp-dock\`
-- Linux: `~/.mcp-dock/`
+## 源码和许可
 
-### 需要联网吗？
-
-首次加载 MCP 列表需要联网。安装后的 MCP 配置存储在本地，无需联网即可使用。
-
-### 如何卸载？
-
-1. 删除应用程序
-2. 删除配置目录 `~/.mcp-dock/`
-3. MCP 配置会保留在各客户端的配置文件中，如需清理请手动删除
-
-## 许可证
-
-- **软件**（安装包、可执行文件）：专有软件 - 保留所有权利
-
-详见 [LICENSE](./LICENSE)。
-
-## 致谢
-
-- [Model Context Protocol](https://modelcontextprotocol.io/)
+本仓库用于软件下载、用户反馈和社区贡献，不是当前桌面安装包的源码。[历史 Community Edition](https://github.com/folay-git/mcp-dock/tree/d87d009cc7cd13b198da77fa892e140613e2bd99) 保留了原 MIT 许可和贡献记录。建议改进现版应用时，请开 Issue，而不是修改旧版源码。另见[本仓库许可](LICENSE)和 [Model Context Protocol](https://modelcontextprotocol.io/)。
